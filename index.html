@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gruppi e simmetrie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Stile «a mano», come le figure del libro: inchiostro nero, rosso per assi e rotazioni, blu per «seguito da». */
+:root{--ink:#263238;--red:#e4572e;--blue:#2e5eaa;--soft:#6f7b80;--front:#9ed8d2;--back:#f6c1b8;--mark:#d7efec;--paper:#fbfaf7}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:18px/1.4 Kalam,"Segoe Print",cursive}
+main{max-width:980px;margin:0 auto;padding:14px max(3vw,12px) 40px}
+h1{font:700 clamp(40px,7vw,58px)/1 Caveat,"Segoe Print",cursive;line-height:1;margin:4px 0 10px}
+h1 span{display:inline-block;border-bottom:3px solid var(--red);border-radius:0 0 40% 60%/0 0 12px 8px;padding-bottom:2px}
+button{font:inherit;color:inherit;cursor:pointer;background:#fff;border:2px solid var(--ink);border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:4px 14px;min-height:42px}
+button:hover{background:#f6f3ea}
+button:focus-visible{outline:3px dashed var(--blue);outline-offset:3px}
+.tabs{display:flex;gap:6px;margin:6px 0 12px;flex-wrap:wrap}
+.tabs button{font:700 25px Caveat,"Segoe Print",cursive}
+.tabs button.on{background:var(--ink);color:#fff}
+.figs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.figs button{display:flex;flex-direction:column;align-items:center;padding:4px 8px 2px;min-width:76px;line-height:1.1}
+.figs button.on{background:var(--mark)}
+.figs svg{width:46px;height:46px;display:block}
+.figs small{font-size:16px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.stage{grid-template-columns:1fr}}
+.big{width:100%;max-width:420px;aspect-ratio:1;display:block;margin:0 auto}
+.say{min-height:30px;text-align:center;font-size:22px;margin:4px 0}
+.say .r{color:var(--red)}
+.acts,.pick{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.acts button,.pick button{flex:0 0 86px;scroll-snap-align:start}
+.acts button,.pick button{display:flex;flex-direction:column;align-items:center;padding:4px 2px 3px;line-height:1.05}
+.acts svg,.pick svg{width:54px;height:54px;display:block}
+.acts small,.pick small{font-size:15px;color:#444}
+.acts button.on,.pick button.on{background:var(--mark)}
+.note{color:var(--soft);font-size:18px;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.lab{font:700 26px Caveat,cursive;margin:10px 0 4px}
+.lab.blue{color:var(--blue)}
+.strip{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px;margin:10px 0}
+.strip svg.f{width:min(23vw,150px);height:min(23vw,150px)}
+.strip .seg{color:var(--blue);font-size:20px;text-align:center;line-height:1}
+.strip svg.arr{width:34px;height:26px}
+.res{text-align:center;font-size:22px}
+.res svg{vertical-align:middle;flex:none}
+.box{border:2px solid var(--ink);border-radius:15px 225px 15px 255px/255px 15px 225px 15px;padding:8px 14px;margin:10px 0;background:#fff}
+.conv{font-size:19px}
+.conv svg{width:34px;height:34px;vertical-align:middle}
+.tw{overflow-x:auto;padding:4px 0}
+table{border-collapse:collapse;margin:0 auto}
+td,th{border:1px dotted #999;padding:0;text-align:center;vertical-align:middle}
+th{border:1.5px solid var(--ink)}
+td{cursor:pointer;background:#fff}
+td.sel,th.sel{background:#fde3dd}
+td.neu{background:var(--mark)}
+td.nc{background:#f4a493}
+td.bad{background:#f9cfc6}
+table svg{display:block;margin:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.chips button{font-size:18px;min-height:36px;padding:2px 12px}
+.chips button.on{background:var(--mark)}
+.msg{text-align:center;min-height:28px;font-size:20px}
+.msg.ok{color:#1d8a3b}.msg.no{color:var(--red)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.28);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.open{display:flex}
+.sheet .in{background:var(--paper);width:min(620px,100%);max-height:80vh;overflow:auto;border:2px solid var(--ink);border-bottom:0;border-radius:18px 18px 0 0;padding:12px 14px 18px}
+.sheet .q{font-size:21px;text-align:center;margin-bottom:8px}
+.sheet .q svg{width:40px;height:40px;vertical-align:middle}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1><span>Gruppi e simmetrie</span></h1>
+  <div class="tabs" id="tabs">
+    <button data-tab="sim" class="on">Simmetrie</button>
+    <button data-tab="comp">Componi</button>
+    <button data-tab="tav">Tavola</button>
+  </div>
+  <div class="figs" id="figs"></div>
+  <section id="sec"></section>
+</main>
+<div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const C={ink:'#263238',red:'#e4572e',blue:'#2e5eaa',front:'#9ed8d2',back:'#f6c1b8'};
+const D2R=Math.PI/180;
+
+/* ================= matematica delle simmetrie =================
+   Ogni simmetria è una matrice 2×2 (coordinate con y verso l'alto).
+   rot(θ): rotazione di θ gradi in senso antiorario; refl(φ): riflessione rispetto all'asse inclinato di φ gradi. */
+const rot=t=>({kind:t?'rot':'id',ang:t,M:[[Math.cos(t*D2R),-Math.sin(t*D2R)],[Math.sin(t*D2R),Math.cos(t*D2R)]]});
+const refl=f=>({kind:'refl',ang:f,M:[[Math.cos(2*f*D2R),Math.sin(2*f*D2R)],[Math.sin(2*f*D2R),-Math.cos(2*f*D2R)]]});
+const mul=(A,B)=>[[A[0][0]*B[0][0]+A[0][1]*B[1][0],A[0][0]*B[0][1]+A[0][1]*B[1][1]],[A[1][0]*B[0][0]+A[1][1]*B[1][0],A[1][0]*B[0][1]+A[1][1]*B[1][1]]];
+const app=(M,p)=>[M[0][0]*p[0]+M[0][1]*p[1],M[1][0]*p[0]+M[1][1]*p[1]];
+const det=M=>M[0][0]*M[1][1]-M[0][1]*M[1][0];
+const same=(A,B)=>Math.abs(A[0][0]-B[0][0])+Math.abs(A[0][1]-B[0][1])+Math.abs(A[1][0]-B[1][0])+Math.abs(A[1][1]-B[1][1])<1e-6;
+const ID=[[1,0],[0,1]];
+const polar=(a,r=1)=>[r*Math.cos(a*D2R),r*Math.sin(a*D2R)];
+
+const FIGS={
+  volto:{nome:'volto',grp:'C₂',face:true,els:[rot(0),refl(90)]},
+  rombo:{nome:'rombo',grp:'V₄',verts:[[-1.25,0],[0,-.74],[1.25,0],[0,.74]],els:[rot(0),rot(180),refl(0),refl(90)]},
+  triangolo:{nome:'triangolo',grp:'D₃',verts:[polar(210),polar(330),polar(90)],els:[rot(0),rot(-120),rot(120),refl(90),refl(30),refl(150)]},
+  quadrato:{nome:'quadrato',grp:'D₄',verts:[polar(225),polar(315),polar(45),polar(135)],els:[rot(0),rot(-90),rot(180),rot(90),refl(90),refl(0),refl(45),refl(135)]},
+  esagono:{nome:'esagono',grp:'D₆',verts:[polar(210),polar(270),polar(330),polar(30),polar(90),polar(150)],
+    els:[rot(0),rot(-60),rot(-120),rot(180),rot(120),rot(60),refl(90),refl(30),refl(150),refl(0),refl(60),refl(120)]}
+};
+const NOMI={volto:'il volto',rombo:'il rombo',triangolo:'il triangolo equilatero',quadrato:'il quadrato',esagono:'l’esagono regolare (o il fiocco di neve)'};
+const LET='ABCDEF';
+// indice dell'elemento che ha la matrice M
+const find=(F,M)=>F.els.findIndex(e=>same(e.M,M));
+// composizione: «prima a, poi b» (in coordinate fisse) è la matrice b·a
+const then=(F,a,b)=>find(F,mul(F.els[b].M,F.els[a].M));
+
+/* ---- nomi ---- */
+const angOf=p=>((Math.atan2(p[1],p[0])/D2R)%180+180)%180;
+const eqMod=(a,b)=>Math.abs(((a-b)%180+180+90)%180-90)<1e-6;
+function axisDesc(F,f,short){
+  if(F.face)return short?'asse':'rispetto all’asse verticale';
+  const vs=F.verts.map((v,i)=>i).filter(i=>eqMod(angOf(F.verts[i]),f)).map(i=>LET[i]);
+  if(vs.length)return short?`asse per ${vs.join(', ')}`:`rispetto all’asse per ${vs.join(' e ')}`;
+  const n=F.verts.length,es=[];
+  for(let i=0;i<n;i++){const j=(i+1)%n,m=[(F.verts[i][0]+F.verts[j][0])/2,(F.verts[i][1]+F.verts[j][1])/2];if(eqMod(angOf(m),f))es.push(LET[i]+LET[j])}
+  return short?`asse di ${es[0]}`:`rispetto all’asse dei lati ${es.join(' e ')}`;
+}
+function elName(F,i){const e=F.els[i];
+  if(e.kind==='id')return 'non fare nulla';
+  if(e.kind==='rot')return Math.abs(e.ang)===180?'ruota di 180°':`ruota di ${Math.abs(e.ang)}° in senso ${e.ang<0?'orario':'antiorario'}`;
+  return 'rifletti '+axisDesc(F,e.ang,false);
+}
+function elShort(F,i){const e=F.els[i];
+  if(e.kind==='id')return 'nulla';
+  if(e.kind==='rot')return Math.abs(e.ang)===180?'180°':`${Math.abs(e.ang)}° ${e.ang<0?'orario':'antior.'}`;
+  return axisDesc(F,e.ang,true);
+}
+
+/* ================= disegno «a mano» ================= */
+const S=100; // pixel per unità
+const sx=p=>(p[0]*S).toFixed(1),sy=p=>(-p[1]*S).toFixed(1);
+const P=p=>sx(p)+' '+sy(p);
+function rnd(i,seed){const x=Math.sin(i*12.9898+seed*78.233)*43758.5453;return x-Math.floor(x)}
+// lato tremolante da p a q, con i punti di controllo nel riferimento della figura (così si muovono con lei)
+function wob(M,p,q,i,seed){
+  const d=[q[0]-p[0],q[1]-p[1]],n=[-d[1],d[0]],L=Math.hypot(...d)||1;
+  const o1=(rnd(i,seed)-.5)*.05,o2=(rnd(i+7,seed)-.5)*.05,ov=.02+rnd(i+3,seed)*.03;
+  const a=[p[0]-d[0]*ov*.4/L,p[1]-d[1]*ov*.4/L],b=[q[0]+d[0]*ov/L,q[1]+d[1]*ov/L];
+  const c=[p[0]+d[0]*.5+n[0]*o1/L*L*.6,p[1]+d[1]*.5+n[1]*o1/L*L*.6];
+  const b2=[b[0]+n[0]*o2*.2,b[1]+n[1]*o2*.2];
+  return `M${P(app(M,a))}Q${P(app(M,c))} ${P(app(M,b2))}`;
+}
+function facePts(seed){const pts=[];for(let k=0;k<=40;k++){const t=k/40*2*Math.PI,r=1.12+.025*Math.sin(3*t+seed)+.015*Math.sin(5*t);pts.push([r*Math.cos(t),r*Math.sin(t)])}return pts}
+// figura con la trasformazione M applicata; opt: {small, labels, outer}
+function figSVG(F,M,opt={}){
+  const small=!!opt.small,sw=small?7:3.2,seed=F.face?3:F.verts.length;
+  const fill=det(M)>=0?C.front:C.back;
+  let s='';
+  if(F.face){
+    // volto stilizzato e simmetrico: testa, orecchie, frangia, sopracciglia, occhi, naso, sorriso
+    const T=p=>app(M,p),path=(pts,close)=>'M'+pts.map(p=>P(T(p))).join('L')+(close?'Z':'');
+    const q=(a,c,b)=>`M${P(T(a))}Q${P(T(c))} ${P(T(b))}`;
+    const st=(d,w=sw,f='none')=>`<path d="${d}" fill="${f}" stroke="${C.ink}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const head=[];for(let k=0;k<48;k++){const t=k/48*2*Math.PI,sn=Math.sin(t);head.push([.9*Math.cos(t)*(1-.18*Math.max(0,-sn)),1.25*sn-.1])}
+    for(const sgn of [-1,1])s+=st(`M${P(T([sgn*.86,.22]))}C${P(T([sgn*1.16,.36]))} ${P(T([sgn*1.16,-.26]))} ${P(T([sgn*.84,-.22]))}`,sw,fill);
+    s+=st(path(head,true),sw,fill);
+    const hair=[];for(let k=0;k<=24;k++){const t=(14+152*k/24)*D2R;hair.push([.9*Math.cos(t),1.25*Math.sin(t)-.1])}
+    const fr=[[-.87,.2],[-.72,.62],[-.42,.56],[-.12,.74],[.12,.74],[.42,.56],[.72,.62],[.87,.2]];
+    s+=`<path d="${path(hair.concat(fr),true)}" fill="${C.ink}" stroke="${C.ink}" stroke-width="${sw*.6}" stroke-linejoin="round"/>`;
+    for(const sgn of [-1,1]){
+      s+=st(q([sgn*.58,.4],[sgn*.38,.5],[sgn*.18,.42]),sw*.9);
+      s+=st(q([sgn*.58,.2],[sgn*.38,.36],[sgn*.18,.2])+q([sgn*.18,.2],[sgn*.38,.06],[sgn*.58,.2]).replace('M','L'),sw*.8,'#fff');
+      const pu=T([sgn*.38,.2]);s+=`<circle cx="${sx(pu)}" cy="${sy(pu)}" r="${small?11:7}" fill="${C.ink}"/>`;
+    }
+    s+=st(q([-.1,-.18],[0,-.28],[.1,-.18]),sw*.8);
+    s+=st(q([-.34,-.52],[0,-.76],[.34,-.52]),sw);
+    if(opt.labels){[[-.55,-.3,'A'],[.55,-.3,'B']].forEach(([x,y,l])=>{const p=T([x,y]);s+=`<text x="${sx(p)}" y="${sy(p)}" class="il">${l}</text>`})}
+  }else{
+    const V=F.verts.map(v=>app(M,v));
+    s+=`<path d="M${V.map(P).join('L')}Z" fill="${fill}" stroke="none"/>`;
+    F.verts.forEach((v,i)=>{s+=`<path d="${wob(M,v,F.verts[(i+1)%F.verts.length],i,seed)}" fill="none" stroke="${C.ink}" stroke-width="${sw}" stroke-linecap="round"/>`});
+    if(opt.outer)F.verts.forEach((v,i)=>{const r=Math.hypot(...v),q=[v[0]*(r+.3)/r,v[1]*(r+.3)/r];s+=`<text x="${sx(q)}" y="${sy(q)}" class="ol">${LET[i]}</text>`});
+    if(opt.labels)F.verts.forEach((v,i)=>{const q=app(M,[v[0]*.7,v[1]*.7]);s+=`<text x="${sx(q)}" y="${sy(q)}" class="il">${LET[i]}</text>`});
+  }
+  return s;
+}
+// asse rosso tratteggiato o freccia di rotazione, nel riferimento fisso
+function overlaySVG(F,i,small){
+  const e=F.els[i],sw=small?6:2.6;
+  if(e.kind==='refl'){const a=polar(e.ang,small?1.45:1.55),b=[-a[0],-a[1]];
+    return `<path d="M${P(a)}L${P(b)}" stroke="${C.red}" stroke-width="${sw}" stroke-dasharray="${small?'16 12':'9 7'}" fill="none"/>`}
+  if(e.kind==='rot'){
+    const cw=e.ang<0,r=small?1.42:1.3,a0=cw?78:22,a1=cw?22:78;
+    const p0=polar(a0,r),p1=polar(a1,r),mid=polar(50,r*1.07);
+    const t=polar(a1+(cw?-1:1)*0,r),tan=cw?[Math.sin(a1*D2R),-Math.cos(a1*D2R)]:[-Math.sin(a1*D2R),Math.cos(a1*D2R)];
+    const h=small?.28:.17,nn=[-tan[1],tan[0]];
+    const h1=[t[0]-tan[0]*h+nn[0]*h*.6,t[1]-tan[1]*h+nn[1]*h*.6],h2=[t[0]-tan[0]*h-nn[0]*h*.6,t[1]-tan[1]*h-nn[1]*h*.6];
+    let s=`<path d="M${P(p0)}Q${P(mid)} ${P(p1)}M${P(h1)}L${P(t)}L${P(h2)}" stroke="${C.red}" stroke-width="${sw}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(!small){const tp=polar(50,r*1.22);s+=`<text x="${sx(tp)}" y="${sy(tp)}" class="ang">${Math.abs(e.ang)}°</text>`}
+    return s;
+  }
+  return '';
+}
+const SVGSTYLE=`<style>.il{fill:${C.red};font:30px Kalam,"Segoe Print",cursive;text-anchor:middle;dominant-baseline:central}.ol{fill:${C.ink};font:30px Kalam,"Segoe Print",cursive;text-anchor:middle;dominant-baseline:central}.ang{fill:${C.red};font:26px Kalam,"Segoe Print",cursive;text-anchor:middle;dominant-baseline:central}</style>`;
+function bigSVG(cls='big'){return `<svg class="${cls}" viewBox="-175 -175 350 350">${SVGSTYLE}<g></g></svg>`}
+// icona di un elemento: la figura ferma, con l'asse o la freccia
+function icon(F,i,size){return `<svg viewBox="-175 -175 350 350"${size?` width="${size}" height="${size}"`:''}>${figSVG(F,ID,{small:true})}${overlaySVG(F,i,true)}</svg>`}
+
+/* ================= stato e schede ================= */
+const st={tab:'sim',fig:'triangolo',M:ID,last:null,anim:null,a:4,b:1,T:null,cell:null,hl:{neu:false,nc:false},err:0};
+const F=()=>FIGS[st.fig];
+function renderFigs(){
+  $('#figs').innerHTML=Object.entries(FIGS).map(([k,f])=>`<button data-f="${k}" class="${k===st.fig?'on':''}"><svg viewBox="-175 -175 350 350">${figSVG(f,ID,{small:true})}</svg><small>${f.nome}</small></button>`).join('');
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{st.fig=b.dataset.f;resetFig();renderFigs();render()});
+}
+function resetFig(){st.M=ID;st.last=null;st.T=null;st.cell=null;st.err=0;const n=F().els.length;st.a=n>2?n-1:1;st.b=1;if(st.fig==='triangolo'){st.a=4;st.b=1}}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));render()});
+function render(){if(st.anim)cancelAnimationFrame(st.anim),st.anim=null;({sim:renderSim,comp:renderComp,tav:renderTav})[st.tab]()}
+
+/* ---- Simmetrie ---- */
+function renderSim(){
+  const f=F(),n=f.els.length;
+  $('#sec').innerHTML=`<div class="stage"><div>${bigSVG()}<div class="say" id="say">&nbsp;</div>
+      <div class="row" style="justify-content:center"><button id="reset">Ricomincia</button></div></div>
+    <div><p style="margin:0 0 8px">Le simmetrie del${f.face?' ':' '}${NOMI[st.fig].replace(/^il |^l’/,'')} sono <b>${n}</b>: formano il gruppo <b>${f.grp}</b>.</p>
+      <div class="acts">${f.els.map((e,i)=>`<button data-i="${i}" title="${elName(f,i)}">${icon(f,i)}<small>${elShort(f,i)}</small></button>`).join('')}</div>
+      <p class="note">${f.face?'Le guance sono segnate con A e B.':'Le lettere nere, fuori, indicano le posizioni; quelle rosse, dentro, seguono i vertici.'} La faccia davanti è verde acqua, quella dietro rosa.</p></div></div>`;
+  drawBig(st.M,null);
+  $('#reset').onclick=()=>{st.M=ID;st.last=null;$('#say').innerHTML='&nbsp;';drawBig(ID,null)};
+  document.querySelectorAll('.acts [data-i]').forEach(b=>b.onclick=()=>animate(+b.dataset.i));
+}
+function drawBig(M,ov){const g=$('#sec svg.big g');if(!g)return;const f=F();g.innerHTML=figSVG(f,M,{labels:true,outer:true})+(ov===null?'':overlaySVG(f,ov,false))}
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function animate(i){
+  const f=F(),e=f.els[i],M0=st.M;
+  if(st.anim)cancelAnimationFrame(st.anim);
+  $('#say').innerHTML=`<span class="r">${elName(f,i)[0].toUpperCase()+elName(f,i).slice(1)}</span>`;
+  if(e.kind==='id'){drawBig(M0,null);return}
+  const t0=performance.now(),dur=e.kind==='rot'?400+Math.abs(e.ang)*3:900;
+  const step=now=>{const t=Math.min(1,(now-t0)/dur),k=ease(t);let A;
+    if(e.kind==='rot')A=rot(e.ang*k).M;
+    else{const R=rot(e.ang).M,Ri=rot(-e.ang).M;A=mul(R,mul([[1,0],[0,1-2*k]],Ri))}
+    drawBig(mul(A,M0),i);
+    if(t<1)st.anim=requestAnimationFrame(step);else{st.anim=null;st.M=mul(e.M,M0)}};
+  st.anim=requestAnimationFrame(step);
+}
+
+/* ---- Componi ---- */
+function renderComp(){
+  const f=F(),n=f.els.length,a=st.a,b=st.b,c=then(f,a,b),c2=then(f,b,a);
+  const row=(k,cur)=>`<div class="acts">${f.els.map((e,i)=>`<button data-${k}="${i}" class="${i===cur?'on':''}" title="${elName(f,i)}">${icon(f,i)}<small>${elShort(f,i)}</small></button>`).join('')}</div>`;
+  const M1=f.els[a].M,M2=mul(f.els[b].M,M1);
+  const fig=(M,ov)=>`<svg class="f" viewBox="-175 -175 350 350">${SVGSTYLE}${figSVG(f,M,{labels:true,outer:true})}${ov===null?'':overlaySVG(f,ov,false)}</svg>`;
+  const arrow=`<svg class="arr" viewBox="0 0 44 30"><path d="M3 20Q22 4 40 16M33 10L40 16L32 20" stroke="${C.blue}" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
+  $('#sec').innerHTML=`<div class="stage"><div>
+      <div class="lab">Prima:</div>${row('a',a)}
+      <div class="lab blue">seguito da:</div>${row('b',b)}</div>
+    <div><div class="strip">${fig(ID,a)}<div class="seg">seguito<br>da</div>${fig(M1,b)}${arrow}${fig(M2,null)}</div>
+      <div class="res" style="font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px">Si ottiene ${icon(f,c,84)} <span style="color:var(--red);text-align:left">${elName(f,c)}.</span></div>
+      <div class="box conv">Si scrive ${icon(f,b,34)} ∘ ${icon(f,a,34)} = ${icon(f,c,34)}: si legge da destra a sinistra.</div>
+      <div class="row" style="justify-content:center"><button id="swap">Scambia l’ordine</button></div>
+      <p class="res" style="font-size:20px">${c===c2?`Nell’ordine inverso si ottiene la stessa simmetria.`:`Nell’ordine inverso si ottiene invece ${icon(f,c2,40)} ${elName(f,c2)}: <b>l’ordine conta</b>.`}</p></div></div>`;
+  document.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{st.a=+x.dataset.a;renderComp()});
+  document.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{st.b=+x.dataset.b;renderComp()});
+  $('#swap').onclick=()=>{[st.a,st.b]=[st.b,st.a];renderComp()};
+}
+
+/* ---- Tavola ---- */
+// casella (riga r, colonna c) = r ∘ c: prima c, poi r
+const tab=(f,r,c)=>then(f,c,r);
+function renderTav(){
+  const f=F(),n=f.els.length;
+  if(!st.T)st.T=Array.from({length:n},()=>Array(n).fill(null));
+  const avail=Math.min(document.querySelector('main').clientWidth-4,820);
+  const cs=Math.max(26,Math.min(60,Math.floor(avail/(n+1)))),is=Math.round(cs*.84);
+  const full=st.T.every(r=>r.every(v=>v!==null));
+  let h=`<div class="box conv"><b>Prima</b> l’azione della colonna, <b>poi</b> quella della riga. Toccate una casella vuota per riempirla.</div>
+    <div class="tw"><table><tr><th style="width:${cs}px;height:${cs}px;font-size:${Math.round(cs*.6)}px">∘</th>`;
+  for(let c=0;c<n;c++)h+=`<th data-hc="${c}" style="width:${cs}px;height:${cs}px">${icon(f,c,is)}</th>`;
+  h+='</tr>';
+  for(let r=0;r<n;r++){h+=`<tr><th data-hr="${r}" style="height:${cs}px">${icon(f,r,is)}</th>`;
+    for(let c=0;c<n;c++){const v=st.T[r][c],cls=[];
+      if(v!==null&&st.hl.neu&&f.els[v].kind==='id')cls.push('neu');
+      if(st.hl.nc&&tab(f,r,c)!==tab(f,c,r)&&v!==null&&st.T[c][r]!==null)cls.push('nc');
+      h+=`<td data-r="${r}" data-c="${c}" class="${cls.join(' ')}" style="width:${cs}px;height:${cs}px">${v===null?'':icon(f,v,is)}</td>`}
+    h+='</tr>'}
+  h+=`</table></div>
+    <div class="msg" id="tmsg">${full?(st.err?`Tavola completa! Errori lungo la strada: ${st.err}.`:'Tavola completa, senza errori!'):''}</div>
+    <div class="chips"><button id="hNeu" class="${st.hl.neu?'on':''}">Evidenzia il neutro</button><button id="hNc" class="${st.hl.nc?'on':''}">Caselle che non commutano</button></div>
+    <p class="note" style="text-align:center">${st.hl.neu?'In ogni riga e in ogni colonna il neutro compare una volta sola: le due azioni corrispondenti sono una l’inversa dell’altra. ':''}${st.hl.nc?(f.els.every((e,r)=>f.els.every((e2,c)=>tab(f,r,c)===tab(f,c,r)))?`Tutte le caselle simmetriche rispetto alla diagonale coincidono: ${f.grp} è abeliano.`:`Le caselle in rosso sono diverse dalla loro simmetrica rispetto alla diagonale: ${f.grp} non è abeliano.`):''}</p>
+    <div class="row" style="justify-content:center"><button id="fill">Riempi tutto</button><button id="clear">Svuota</button></div>`;
+  $('#sec').innerHTML=h;
+  document.querySelectorAll('td[data-r]').forEach(td=>td.onclick=()=>{const r=+td.dataset.r,c=+td.dataset.c;if(st.T[r][c]===null)openPick(r,c)});
+  $('#hNeu').onclick=()=>{st.hl.neu=!st.hl.neu;renderTav()};
+  $('#hNc').onclick=()=>{st.hl.nc=!st.hl.nc;renderTav()};
+  $('#fill').onclick=()=>{st.T=st.T.map((row,r)=>row.map((v,c)=>tab(f,r,c)));renderTav()};
+  $('#clear').onclick=()=>{st.T=null;st.err=0;renderTav()};
+}
+function openPick(r,c){
+  const f=F();
+  document.querySelectorAll(`[data-hr="${r}"],[data-hc="${c}"],td[data-r="${r}"][data-c="${c}"]`).forEach(x=>x.classList.add('sel'));
+  $('#sheetIn').innerHTML=`<div class="q">Prima ${icon(f,c,40)} ${elShort(f,c)}, poi ${icon(f,r,40)} ${elShort(f,r)}: che cosa si ottiene?</div>
+    <div class="pick">${f.els.map((e,i)=>`<button data-p="${i}" title="${elName(f,i)}">${icon(f,i)}<small>${elShort(f,i)}</small></button>`).join('')}</div>
+    <div class="msg no" id="pmsg"></div><div class="row" style="justify-content:center"><button id="pclose">Chiudi</button></div>`;
+  $('#sheet').classList.add('open');
+  const close=()=>{$('#sheet').classList.remove('open');renderTav()};
+  $('#pclose').onclick=close;
+  $('#sheet').onclick=e=>{if(e.target.id==='sheet')close()};
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const v=+b.dataset.p;
+    if(v===tab(f,r,c)){st.T[r][c]=v;close()}
+    else{st.err++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');$('#pmsg').textContent='No, riprovate: potete usare la scheda «Componi» per controllare.'}});
+}
+
+addEventListener('resize',()=>{if(st.tab==='tav'&&!$('#sheet').classList.contains('open'))renderTav()});
+renderFigs();render();
+</script>
+</body>
+</html>
